@@ -103,12 +103,12 @@ const std::string &HaDocument::GetSection(const std::string &name) const
     return m_doc->get(name);
 }
 
-const std::string &HaDocument::GetOrCreateSection(const std::string &name)
+const std::string &HaDocument::GetOrCreateSection(const std::string &name, const std::string &defaultContent)
 {
     try {
         return GetSection(name);
     } catch ([[maybe_unused]] SectionNotFound &e) {
-        SaveSection(name, "");
+        SaveSection(name, defaultContent);
         return GetSection(name);
     }
 }

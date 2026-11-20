@@ -40,7 +40,7 @@ protected:
 
     bool AfterRead() override;
 
-    void SetNewRecord(record_t *record) override;
+    void SetNewRecord(int index) override;
     bool IsRecordEmpty(record_t *record) override;
 
 private:

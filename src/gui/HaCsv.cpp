@@ -73,6 +73,7 @@ record_t *HaCsv::AddRecord()
     }
     list_add(&m_records, &record->list);
     m_index.push_back(record);
+    SetNewRecord(m_index.size() - 1);
     return record;
 }
 
@@ -92,7 +93,7 @@ record_t *HaCsv::InsertRecord(int pos)
         list_ins(&m_records, &prev->list.next, &record->list);
         m_index.insert(std::next(m_index.begin(), pos), record);
     }
-    SetNewRecord(record);
+    SetNewRecord(pos);
     return record;
 }
 
@@ -267,7 +268,7 @@ int HaCsv::Writing(std::ostream &os)
     return write_lines(&m_parser, &m_records, ::put_line_to_ostream, static_cast<void *>(&os));
 }
 
-void HaCsv::SetNewRecord([[maybe_unused]] record_t *record)
+void HaCsv::SetNewRecord([[maybe_unused]] int index)
 {
 }
 

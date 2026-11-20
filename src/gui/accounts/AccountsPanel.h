@@ -1,14 +1,14 @@
 #ifndef _HA_ACCOUNTS_ACCOUNTS_PANEL_H_
 #define _HA_ACCOUNTS_ACCOUNTS_PANEL_H_
 
-#include "../HaPanel.h"
+#include "../HaGridPanel.h"
 #include "../WxUtils.h"
 
-class AccountsGrid;
+#include "AccountsGrid.h"
 
-class AccountsPanel : public HaPanel
+class AccountsPanel : public HaGridPanel<AccountsGrid>
 {
-    DECLARE_DYNAMIC_CLASS(HaAccountPanel)
+    DECLARE_DYNAMIC_CLASS(AccountPanel)
     DECLARE_EVENT_TABLE()
 
 public:
@@ -17,19 +17,13 @@ public:
     AccountsPanel(wxWindow *parent = nullptr);
     virtual ~AccountsPanel();
 
-    void OnUpdate() override;
-    void SaveContents() override;
-    void ClearContents() override;
+    const std::string GetSectionName() const override
+    {
+        return ACCOUNTS_SECTION_NAME;
+    }
 
     void OnUpdateMenu(wxUpdateUIEvent &event);
     void OnMenu(wxCommandEvent &event);
-
-private:
-    AccountsGrid *m_grid;
-
-    void SettingDocument(HaDocument *doc) override;
-
-    const std::string *GetOrCreateSection();
 };
 
 #endif /* _HA_ACCOUNTS_ACCOUNTS_PANEL_H_ */

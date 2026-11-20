@@ -117,7 +117,7 @@ protected:
     virtual bool BeforeWrite();
     virtual int Writing(std::ostream &os);
 
-    virtual void SetNewRecord(record_t *record);
+    virtual void SetNewRecord(int index);
     virtual bool IsRecordEmpty(record_t *record);
 
     wxString GetMoneyString(money_t m) const;

@@ -3,11 +3,9 @@
 
 #include "AccountsPanel.h"
 
-#include "AccountsDoc.h"
 #include "AccountsGrid.h"
 
 #include "../HaDefs.h"
-#include "../HaDocument.h"
 
 IMPLEMENT_DYNAMIC_CLASS(AccountsPanel, HaPanel)
 
@@ -18,7 +16,7 @@ EVT_UPDATE_UI(wxID_DELETE, AccountsPanel::OnUpdateMenu)
 EVT_MENU(wxID_DELETE, AccountsPanel::OnMenu)
 END_EVENT_TABLE()
 
-AccountsPanel::AccountsPanel(wxWindow *parent) : HaPanel(parent)
+AccountsPanel::AccountsPanel(wxWindow *parent) : HaGridPanel<AccountsGrid>(parent)
 {
     wxLog::AddTraceMask(TM);
     m_grid = Utils::AddSoleGrid<AccountsGrid>(this);
@@ -26,27 +24,6 @@ AccountsPanel::AccountsPanel(wxWindow *parent) : HaPanel(parent)
 
 AccountsPanel::~AccountsPanel()
 {
-}
-
-void AccountsPanel::OnUpdate()
-{
-    auto *doc = m_doc->LoadCsvDoc<AccountsDoc>(ACCOUNTS_SECTION_NAME, m_ok);
-    m_grid->InitTable(doc);
-}
-
-void AccountsPanel::SaveContents()
-{
-    m_grid->SaveEditControlValue();
-    HaCsv *doc = m_grid->GetTableDoc();
-    wxASSERT(doc != nullptr);
-    std::string str;
-    doc->Write(str);
-    m_doc->SaveSection(ACCOUNTS_SECTION_NAME, str);
-}
-
-void AccountsPanel::ClearContents()
-{
-    m_grid->ClearGrid();
 }
 
 void AccountsPanel::OnUpdateMenu(wxUpdateUIEvent &event)
@@ -58,11 +35,4 @@ void AccountsPanel::OnMenu(wxCommandEvent &event)
 {
     wxLogTrace(TM, "\"%s\" called.", __WXFUNCTION__);
     Utils::DelegateEvent(m_grid, event);
-}
-
-void AccountsPanel::SettingDocument(HaDocument *doc)
-{
-    m_grid->Bind(wxEVT_MENU, &HaDocument::OnChange, doc, ID_INSERT);
-    m_grid->Bind(wxEVT_MENU, &HaDocument::OnChange, doc, wxID_DELETE);
-    m_grid->Bind(wxEVT_GRID_CELL_CHANGED, &HaDocument::OnChange, doc);
 }

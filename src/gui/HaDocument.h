@@ -31,7 +31,7 @@ public:
     void Modify(bool modified) override;
 
     const std::string &GetSection(const std::string &name) const;
-    const std::string &GetOrCreateSection(const std::string &name);
+    const std::string &GetOrCreateSection(const std::string &name, const std::string &defaultContent = "");
     void SaveSection(const std::string &name, const std::string &content);
     void DeleteSection(const std::string &name);
     void SaveOrDeleteSection(const std::string &name, const std::string &content);
@@ -47,9 +47,10 @@ public:
 
     HaView *GetHaView() const;
 
-    template <typename CSV> CSV *LoadCsvDoc(const std::string &sectionName, bool &ok)
+    template <typename CSV>
+    CSV *LoadCsvDoc(const std::string &sectionName, bool &ok, const std::string &defaultContent = "")
     {
-        auto &data = GetOrCreateSection(sectionName);
+        auto &data = GetOrCreateSection(sectionName, defaultContent);
         auto *csv = new CSV();
         ok = csv->Read(data);
         return csv;

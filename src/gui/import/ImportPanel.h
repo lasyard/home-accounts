@@ -1,14 +1,15 @@
 #ifndef _HA_IMPORT_IMPORT_PANEL_H_
 #define _HA_IMPORT_IMPORT_PANEL_H_
 
-#include "../HaPanel.h"
+#include "../HaGridPanel.h"
 #include "../WxUtils.h"
 
-class ImportGrid;
+#include "ImportGrid.h"
+
 class wxGridEvent;
 class wxCommandEvent;
 
-class ImportPanel : public HaPanel
+class ImportPanel : public HaGridPanel<ImportGrid, true>
 {
     DECLARE_DYNAMIC_CLASS(ImportPanel)
     DECLARE_EVENT_TABLE()
@@ -21,9 +22,12 @@ public:
 
     void OnUpdate() override;
 
-private:
-    ImportGrid *m_grid;
+    const std::string GetSectionName() const override
+    {
+        return IMPORT_SECTION_NAME;
+    }
 
+private:
     void OnMerge(wxCommandEvent &event);
     void OnReject(wxCommandEvent &event);
 };

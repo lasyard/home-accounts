@@ -60,8 +60,9 @@ bool AccountsDoc::AfterRead()
     return HaCsv::AfterRead();
 }
 
-void AccountsDoc::SetNewRecord(record_t *record)
+void AccountsDoc::SetNewRecord(int index)
 {
+    auto *record = GetRecord(index);
     SetRecordId(record, ++m_maxId);
 }
 

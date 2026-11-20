@@ -17,7 +17,6 @@
 #include "ImportGrid.h"
 
 #include "../HaDefs.h"
-#include "../HaDocument.h"
 #include "../HaView.h"
 
 #include "../accounts/AccountsDoc.h"
@@ -30,7 +29,7 @@ IMPLEMENT_DYNAMIC_CLASS(ImportPanel, HaPanel)
 BEGIN_EVENT_TABLE(ImportPanel, HaPanel)
 END_EVENT_TABLE()
 
-ImportPanel::ImportPanel(wxWindow *parent) : HaPanel(parent)
+ImportPanel::ImportPanel(wxWindow *parent) : HaGridPanel<ImportGrid, true>(parent)
 {
     wxLog::AddTraceMask(TM);
     auto *sizer = new wxBoxSizer(wxVERTICAL);

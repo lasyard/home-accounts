@@ -20,7 +20,6 @@
 #include "data/YearsDoc.h"
 
 #include "file/Cache.h"
-#include "file/Exceptions.h"
 #include "file/Sqlite3Store.h"
 
 IMPLEMENT_DYNAMIC_CLASS(HaDocument, wxDocument)
@@ -103,12 +102,12 @@ const std::string &HaDocument::GetSection(const std::string &name) const
     return m_doc->get(name);
 }
 
-const std::string &HaDocument::GetOrCreateSection(const std::string &name, const std::string &defaultContent)
+const std::string &HaDocument::GetOrCreateSection(const std::string &name)
 {
     try {
         return GetSection(name);
     } catch ([[maybe_unused]] SectionNotFound &e) {
-        SaveSection(name, defaultContent);
+        SaveSection(name, "");
         return GetSection(name);
     }
 }
@@ -186,7 +185,7 @@ DataDoc *HaDocument::LoadDataDoc(year_t year, bool &ok)
     ok = csv->Read(data);
     money_t opening = 0;
     bool yearsOk = false;
-    auto *years = LoadCsvDoc<YearsDoc>(YEARS_SECTION_NAME, yearsOk);
+    auto *years = LoadCsvDocCreate<YearsDoc>(YEARS_SECTION_NAME, yearsOk);
     if (yearsOk) {
         opening = years->CalcBalance(year);
     }

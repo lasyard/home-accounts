@@ -7,10 +7,13 @@
 #include "HaMainFrame.h"
 
 #include "accounts/AccountsPanel.h"
+#include "category/CategoryPanel.h"
 #include "data/DataPanel.h"
 #include "data/YearsPanel.h"
 #include "import/ImportPanel.h"
 #include "raw/RawPanel.h"
+
+wxDEFINE_EVENT(CLOSE_PANEL, wxNotifyEvent);
 
 IMPLEMENT_DYNAMIC_CLASS(HaView, wxView)
 
@@ -20,6 +23,7 @@ EVT_MENU(ID_INSERT, HaView::OnMenu)
 EVT_UPDATE_UI(wxID_DELETE, HaView::OnUpdateMenu)
 EVT_MENU(wxID_DELETE, HaView::OnMenu)
 EVT_MENU(ID_IMPORT, HaView::OnImport)
+EVT_NOTIFY(CLOSE_PANEL, 0, HaView::OnClosePanel)
 END_EVENT_TABLE()
 
 HaView::HaView() : wxView()
@@ -44,9 +48,10 @@ bool HaView::OnCreate([[maybe_unused]] wxDocument *doc, [[maybe_unused]] long fl
     m_book->AddPage(new DataPanel(m_book), _("Data"));
     m_book->AddPage(new YearsPanel(m_book), _("Years"));
     m_book->AddPage(new AccountsPanel(m_book), _("Accounts"));
+    m_book->AddPage(new CategoryPanel(m_book), _("Category"));
     m_book->AddPage(new RawPanel(m_book), _("Raw"));
-    Activate(true);
     m_importPanel = nullptr;
+    Activate(true);
     return true;
 }
 
@@ -89,11 +94,19 @@ void HaView::OnMenu(wxCommandEvent &event)
 void HaView::OnImport([[maybe_unused]] wxCommandEvent &event)
 {
     wxLogTrace(TM, "\"%s\" called.", __WXFUNCTION__);
-    if (m_importPanel == nullptr) {
+    int index = wxNOT_FOUND;
+    if (m_importPanel != nullptr) {
+        index = m_book->FindPage(m_importPanel);
+        if (index == wxNOT_FOUND) {
+            m_importPanel = nullptr;
+        }
+    }
+    if (index == wxNOT_FOUND) {
         m_importPanel = new ImportPanel(m_book);
         m_book->AddPage(m_importPanel, _("Import"));
+        index = m_book->GetPageCount() - 1;
     }
-    m_book->SetSelection(m_book->FindPage(m_importPanel));
+    m_book->SetSelection(index);
 }
 
 void HaView::OnPageChanging(wxBookCtrlEvent &event)
@@ -121,11 +134,20 @@ void HaView::SaveContents()
     GetCurrentHaPanel()->TrySaveContents();
 }
 
-void HaView::CloseImportPanel()
+void HaView::OnClosePanel(wxNotifyEvent &event)
 {
-    m_book->SetSelection(0);
-    m_book->DeletePage(m_book->FindPage(m_importPanel));
-    m_importPanel = nullptr;
+    HaPanel *panel = static_cast<HaPanel *>(event.GetClientData());
+    if (panel != nullptr) {
+        m_book->SetSelection(0);
+        m_book->DeletePage(m_book->FindPage(panel));
+    }
+}
+
+void HaView::ClosePanel(HaPanel *panel)
+{
+    wxNotifyEvent event(CLOSE_PANEL);
+    event.SetClientData(panel);
+    QueueEvent(event.Clone());
 }
 
 HaDocument *HaView::GetHaDocument() const

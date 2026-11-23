@@ -1,8 +1,6 @@
 #ifndef _HA_GUI_HA_GRID_TEMPLATE_H_
 #define _HA_GUI_HA_GRID_TEMPLATE_H_
 
-#include "HaDocument.h"
-
 #include "HaGrid.h"
 
 template <typename TABLE, typename DOC> class HaGridTemplate : public HaGrid
@@ -38,14 +36,6 @@ public:
     {
         TABLE *table = GetHaTable();
         return table != nullptr ? static_cast<DOC *>(table->GetDoc()) : nullptr;
-    }
-
-    bool LoadDoc(HaDocument *doc, const std::string &section, const std::string &defaultContent = "")
-    {
-        bool ok;
-        auto *loadedDoc = doc->LoadCsvDoc<DOC>(section, ok, defaultContent);
-        InitTable(loadedDoc);
-        return ok;
     }
 
 protected:

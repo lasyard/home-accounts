@@ -6,9 +6,9 @@
 
 #include "AccountsGrid.h"
 
-class AccountsPanel : public HaGridPanel<AccountsGrid>
+class AccountsPanel : public HaGridPanel<AccountsTable, AccountsDoc, AccountsGrid>
 {
-    DECLARE_DYNAMIC_CLASS(AccountPanel)
+    DECLARE_DYNAMIC_CLASS(AccountsPanel)
     DECLARE_EVENT_TABLE()
 
 public:
@@ -17,10 +17,7 @@ public:
     AccountsPanel(wxWindow *parent = nullptr);
     virtual ~AccountsPanel();
 
-    const std::string GetSectionName() const override
-    {
-        return ACCOUNTS_SECTION_NAME;
-    }
+    const std::string GetSectionName() const override;
 
     void OnUpdateMenu(wxUpdateUIEvent &event);
     void OnMenu(wxCommandEvent &event);

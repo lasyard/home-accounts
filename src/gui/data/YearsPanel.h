@@ -6,9 +6,7 @@
 
 #include "YearsGrid.h"
 
-class YearsGrid;
-
-class YearsPanel : public HaGridPanel<YearsGrid, true>
+class YearsPanel : public HaGridPanel<YearsTable, YearsDoc, YearsGrid, true>
 {
     DECLARE_DYNAMIC_CLASS(YearsPanel)
     DECLARE_EVENT_TABLE()
@@ -19,10 +17,7 @@ public:
     YearsPanel(wxWindow *parent = nullptr);
     virtual ~YearsPanel();
 
-    const std::string GetSectionName() const override
-    {
-        return YEARS_SECTION_NAME;
-    }
+    const std::string GetSectionName() const override;
 };
 
 #endif /* _HA_DATA_YEARS_PANEL_H_ */

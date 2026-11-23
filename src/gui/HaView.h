@@ -11,6 +11,8 @@ class wxNotebook;
 class HaDocument;
 class HaPanel;
 
+wxDECLARE_EVENT(CLOSE_PANEL, wxNotifyEvent);
+
 class HaView : public wxView
 {
     DECLARE_DYNAMIC_CLASS(HaView)
@@ -34,10 +36,11 @@ public:
     void OnImport(wxCommandEvent &event);
     void OnPageChanging(wxBookCtrlEvent &event);
     void OnPageChanged(wxBookCtrlEvent &event);
+    void OnClosePanel(wxNotifyEvent &event);
 
     void SaveContents();
 
-    void CloseImportPanel();
+    void ClosePanel(HaPanel *panel);
 
 private:
     wxNotebook *m_book;

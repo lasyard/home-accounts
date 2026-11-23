@@ -113,6 +113,7 @@ foreach(domain IN ITEMS ${APP_NAME} "xrc")
 endforeach()
 
 add_subdirectory(accounts)
+add_subdirectory(category)
 add_subdirectory(data)
 add_subdirectory(import)
 add_subdirectory(raw)

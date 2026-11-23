@@ -9,7 +9,7 @@
 class wxGridEvent;
 class wxCommandEvent;
 
-class ImportPanel : public HaGridPanel<ImportGrid, true>
+class ImportPanel : public HaGridPanel<ImportTable, ImportDoc, ImportGrid, true>
 {
     DECLARE_DYNAMIC_CLASS(ImportPanel)
     DECLARE_EVENT_TABLE()
@@ -20,12 +20,8 @@ public:
     ImportPanel(wxWindow *parent = nullptr);
     virtual ~ImportPanel();
 
-    void OnUpdate() override;
-
-    const std::string GetSectionName() const override
-    {
-        return IMPORT_SECTION_NAME;
-    }
+    const std::string GetSectionName() const override;
+    bool GetDefaultContent(std::string &content) override;
 
 private:
     void OnMerge(wxCommandEvent &event);

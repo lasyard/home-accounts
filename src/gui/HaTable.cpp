@@ -12,9 +12,6 @@ HaTable::HaTable(HaCsv *doc) : wxGridTableBase(), m_doc(doc), m_cache(), m_heade
 
 HaTable::~HaTable()
 {
-    if (m_doc != nullptr) {
-        delete m_doc;
-    }
 }
 
 void HaTable::Prepare()

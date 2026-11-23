@@ -13,23 +13,18 @@
 
 #include "ImportPanel.h"
 
-#include "ImportDoc.h"
-#include "ImportGrid.h"
-
 #include "../HaDefs.h"
 #include "../HaView.h"
 
 #include "../accounts/AccountsDoc.h"
 #include "../data/DataDoc.h"
 
-#include "file/Exceptions.h"
-
 IMPLEMENT_DYNAMIC_CLASS(ImportPanel, HaPanel)
 
 BEGIN_EVENT_TABLE(ImportPanel, HaPanel)
 END_EVENT_TABLE()
 
-ImportPanel::ImportPanel(wxWindow *parent) : HaGridPanel<ImportGrid, true>(parent)
+ImportPanel::ImportPanel(wxWindow *parent) : HaGridPanel<ImportTable, ImportDoc, ImportGrid, true>(parent)
 {
     wxLog::AddTraceMask(TM);
     auto *sizer = new wxBoxSizer(wxVERTICAL);
@@ -52,41 +47,36 @@ ImportPanel::~ImportPanel()
 {
 }
 
-void ImportPanel::OnUpdate()
+const std::string ImportPanel::GetSectionName() const
 {
-    auto *csv = new ImportDoc();
-    try {
-        auto &data = m_doc->GetSection(IMPORT_SECTION_NAME);
-        m_ok = csv->Read(data);
-    } catch ([[maybe_unused]] SectionNotFound &e) {
-        wxFileDialog dlg(
-            nullptr,
-            _("Select CSV file to import"),
-            wxEmptyString,
-            wxEmptyString,
-            "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
-            wxFD_OPEN | wxFD_FILE_MUST_EXIST
-        );
-        if (dlg.ShowModal() != wxID_OK) {
-            delete csv;
-            m_doc->GetHaView()->CloseImportPanel();
-            return;
-        }
-        wxString path = dlg.GetPath();
-        std::ifstream ifs(w2s(path));
-        if (!ifs.is_open()) {
-            wxLogError(_("Failed to open file: %s"), path);
-            delete csv;
-            return;
-        }
-        m_ok = csv->ReadStream(ifs);
-        // there may be something read, even it is not ok
-        std::string str;
-        csv->Write(str);
-        m_doc->SaveSection(IMPORT_SECTION_NAME, str);
-        m_doc->Modify(true);
+    return IMPORT_SECTION_NAME;
+}
+
+bool ImportPanel::GetDefaultContent(std::string &content)
+{
+    wxFileDialog dlg(
+        nullptr,
+        _("Select CSV file to import"),
+        wxEmptyString,
+        wxEmptyString,
+        "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+        wxFD_OPEN | wxFD_FILE_MUST_EXIST
+    );
+    if (dlg.ShowModal() != wxID_OK) {
+        m_doc->GetHaView()->ClosePanel(this);
+        return false;
     }
-    m_grid->InitTable(csv);
+    wxString path = dlg.GetPath();
+    std::ifstream ifs(w2s(path), std::ios::binary | std::ios::ate);
+    if (!ifs.is_open()) {
+        wxLogError(_("Failed to open file: %s"), path);
+        return false;
+    }
+    std::streamsize size = ifs.tellg();
+    content.resize(size);
+    ifs.seekg(0, std::ios::beg);
+    ifs.read(content.data(), size);
+    return true;
 }
 
 void ImportPanel::OnMerge([[maybe_unused]] wxCommandEvent &event)
@@ -159,12 +149,12 @@ void ImportPanel::OnMerge([[maybe_unused]] wxCommandEvent &event)
     m_doc->DeleteSection(IMPORT_SECTION_NAME);
     m_doc->Modify(true);
     wxMessageBox(_("Merge completed."));
-    m_doc->GetHaView()->CloseImportPanel();
+    m_doc->GetHaView()->ClosePanel(this);
 }
 
 void ImportPanel::OnReject([[maybe_unused]] wxCommandEvent &event)
 {
     m_doc->DeleteSection(IMPORT_SECTION_NAME);
     m_doc->Modify(true);
-    m_doc->GetHaView()->CloseImportPanel();
+    m_doc->GetHaView()->ClosePanel(this);
 }

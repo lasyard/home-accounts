@@ -3,8 +3,6 @@
 
 #include "AccountsPanel.h"
 
-#include "AccountsGrid.h"
-
 #include "../HaDefs.h"
 
 IMPLEMENT_DYNAMIC_CLASS(AccountsPanel, HaPanel)
@@ -16,7 +14,7 @@ EVT_UPDATE_UI(wxID_DELETE, AccountsPanel::OnUpdateMenu)
 EVT_MENU(wxID_DELETE, AccountsPanel::OnMenu)
 END_EVENT_TABLE()
 
-AccountsPanel::AccountsPanel(wxWindow *parent) : HaGridPanel<AccountsGrid>(parent)
+AccountsPanel::AccountsPanel(wxWindow *parent) : HaGridPanel<AccountsTable, AccountsDoc, AccountsGrid>(parent)
 {
     wxLog::AddTraceMask(TM);
     m_grid = Utils::AddSoleGrid<AccountsGrid>(this);
@@ -24,6 +22,11 @@ AccountsPanel::AccountsPanel(wxWindow *parent) : HaGridPanel<AccountsGrid>(paren
 
 AccountsPanel::~AccountsPanel()
 {
+}
+
+const std::string AccountsPanel::GetSectionName() const
+{
+    return ACCOUNTS_SECTION_NAME;
 }
 
 void AccountsPanel::OnUpdateMenu(wxUpdateUIEvent &event)

@@ -24,12 +24,13 @@ void HaDocument::SaveOrDeleteSection(const std::string &name, const std::string 
 
 下表为各个段的说明：
 
-| 段名        | 内容类型 | 说明                                                                        |
-| ----------- | -------- | --------------------------------------------------------------------------- |
-| `data/xxxx` | HCSV     | xxxx 为数字，代表一个年份，保存此年度的数据，相关代码在目录 `src/gui/data/` |
-| `years`     | CSV      | 保存历年的汇总数据                                                          |
-| `accounts`  | HCSV     | 保存账户信息，相关代码在 `src/gui/accounts/`                                |
-| `import`    | CSV      | 导入的 CSV 文件                                                             |
+| 段名        | 内容类型 | 说明                                        | 相关代码位置        |
+| :---------- | :------- | :------------------------------------------ | :------------------ |
+| `data/YYYY` | HCSV     | YYYY 为数字，代表一个年份，保存此年度的数据 | `src/gui/data/`     |
+| `years`     | CSV      | 保存历年的汇总数据                          | `src/gui/data/`     |
+| `accounts`  | HCSV     | 保存账户信息                                | `src/gui/accounts/` |
+| `category`  | HCSV     | 保存分类信息                                | `src/gui/category/` |
+| `import`    | CSV      | 导入的 CSV 文件                             | `src/gui/import/`   |
 
 HCSV 类型是一种经过改造的 CSV 格式，由 `HaCsv` 类实现，具体的读写操作在 `src/csv` 目录中，为 C 语言模块。
 
@@ -54,7 +55,7 @@ HCSV 格式简要说明如下：
 - CT_TIME
 - CT_IGNORE
 
-## data/xxxx 字段
+## data/xxxx 段
 
 标题行：`#Date,Time,Account,Amount,Desc,Memo`
 
@@ -67,7 +68,7 @@ HCSV 格式简要说明如下：
 |    4 | Desc     | CT_STR   | 说明     |
 |    5 | Memo     | CT_STR   | 备注     |
 
-## years 字段
+## years 段
 
 标题行：`Year,Income,Outlay,Records`
 
@@ -78,7 +79,7 @@ HCSV 格式简要说明如下：
 |    2 | Outlay   | CT_MONEY | 总支出   |
 |    3 | Records  | CT_INT   | 总记录数 |
 
-## accounts 字段
+## accounts 段
 
 标题行：`#Type,Id,Name`
 
@@ -87,6 +88,16 @@ HCSV 格式简要说明如下：
 |    0 | Type     | CT_INT | 类型（0 - 无效，1 - 借记卡，2 - 信用卡，3 - 支付账户） |
 |    1 | Id       | CT_INT | 账户 ID                                                |
 |    2 | Name     | CT_STR | 名称                                                   |
+
+## category 段
+
+标题行：`Id,Name,Parent`
+
+| 编号 | 字段名称 | 类型   | 含义      |
+| ---: | -------- | ------ | --------- |
+|    0 | Id       | CT_INT | 分类 ID   |
+|    1 | Name     | CT_STR | 名称      |
+|    2 | Parent   | CT_INT | 父分类 ID |
 
 ## 源码结构
 

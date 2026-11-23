@@ -6,6 +6,7 @@
 #include "WxUtils.h"
 
 #include "csv/date_time.h"
+#include "file/Exceptions.h"
 
 class HaView;
 class Cache;
@@ -31,7 +32,8 @@ public:
     void Modify(bool modified) override;
 
     const std::string &GetSection(const std::string &name) const;
-    const std::string &GetOrCreateSection(const std::string &name, const std::string &defaultContent = "");
+    const std::string &GetOrCreateSection(const std::string &name);
+
     void SaveSection(const std::string &name, const std::string &content);
     void DeleteSection(const std::string &name);
     void SaveOrDeleteSection(const std::string &name, const std::string &content);
@@ -47,10 +49,21 @@ public:
 
     HaView *GetHaView() const;
 
-    template <typename CSV>
-    CSV *LoadCsvDoc(const std::string &sectionName, bool &ok, const std::string &defaultContent = "")
+    template <std::derived_from<HaCsv> CSV> CSV *LoadCsvDoc(const std::string &sectionName, bool &ok)
     {
-        auto &data = GetOrCreateSection(sectionName, defaultContent);
+        try {
+            auto &data = GetSection(sectionName);
+            auto *csv = new CSV();
+            ok = csv->Read(data);
+            return csv;
+        } catch ([[maybe_unused]] SectionNotFound &e) {
+            return nullptr;
+        }
+    }
+
+    template <std::derived_from<HaCsv> CSV> CSV *LoadCsvDocCreate(const std::string &sectionName, bool &ok)
+    {
+        auto &data = GetOrCreateSection(sectionName);
         auto *csv = new CSV();
         ok = csv->Read(data);
         return csv;

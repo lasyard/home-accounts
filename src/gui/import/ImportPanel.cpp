@@ -84,11 +84,13 @@ void ImportPanel::OnMerge([[maybe_unused]] wxCommandEvent &event)
     m_grid->SaveEditControlValue();
     auto *import = dynamic_cast<ImportDoc *>(m_grid->GetTableDoc());
 
-    bool ok;
+    bool ok = false;
     auto *accounts = m_doc->LoadCsvDoc<AccountsDoc>(ACCOUNTS_SECTION_NAME, ok);
     if (!ok) {
         wxLogError(_("Invalid accounts"));
-        delete accounts;
+        if (accounts == nullptr) {
+            delete accounts;
+        }
         return;
     }
     wxArrayString accountNames;

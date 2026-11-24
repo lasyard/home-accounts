@@ -49,7 +49,7 @@ public:
 
     HaView *GetHaView() const;
 
-    template <std::derived_from<HaCsv> CSV> CSV *LoadCsvDoc(const std::string &sectionName, bool &ok)
+    template <std::derived_from<HaCsv> CSV> [[nodiscard]] CSV *LoadCsvDoc(const std::string &sectionName, bool &ok)
     {
         try {
             auto &data = GetSection(sectionName);
@@ -57,11 +57,13 @@ public:
             ok = csv->Read(data);
             return csv;
         } catch ([[maybe_unused]] SectionNotFound &e) {
+            ok = false;
             return nullptr;
         }
     }
 
-    template <std::derived_from<HaCsv> CSV> CSV *LoadCsvDocCreate(const std::string &sectionName, bool &ok)
+    template <std::derived_from<HaCsv> CSV>
+    [[nodiscard]] CSV *LoadCsvDocCreate(const std::string &sectionName, bool &ok)
     {
         auto &data = GetOrCreateSection(sectionName);
         auto *csv = new CSV();
@@ -69,7 +71,7 @@ public:
         return csv;
     }
 
-    DataDoc *LoadDataDoc(year_t year, bool &ok);
+    [[nodiscard]] DataDoc *LoadDataDoc(year_t year, bool &ok);
     void SaveDataDoc(DataDoc *doc);
 
 private:

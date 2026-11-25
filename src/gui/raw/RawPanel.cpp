@@ -47,7 +47,7 @@ void RawPanel::OnUpdate()
     wxASSERT(m_doc != nullptr);
     auto *bmp = new wxStaticBitmap(this, wxID_ANY, wxArtProvider::GetBitmap(APP_ICON));
     m_book->AddPage(bmp, _("DOC_ROOT"), true, 0);
-    m_doc->ForEachSection([this](const std::string &name) -> bool {
+    for (const auto &name : m_doc->Sections()) {
         wxStringTokenizer st(s2w(name), "/");
         int currentParent = 0;
         if (st.HasMoreTokens()) {
@@ -58,8 +58,7 @@ void RawPanel::OnUpdate()
             }
             InsertOrFindSubPage(currentParent, currentToken, m_doc->GetSection(name), true);
         }
-        return true;
-    });
+    }
     FitTreeCtrlAndLayout();
 }
 

@@ -19,7 +19,6 @@
 #include "data/DataDoc.h"
 #include "data/YearsDoc.h"
 
-#include "file/Cache.h"
 #include "file/Sqlite3Store.h"
 
 IMPLEMENT_DYNAMIC_CLASS(HaDocument, wxDocument)
@@ -139,11 +138,6 @@ void HaDocument::DeleteSectionPrefix(const std::string &prefix)
 void HaDocument::DeleteAllSections()
 {
     m_doc->removeAll();
-}
-
-void HaDocument::ForEachSection(std::function<bool(const std::string &)> callback) const
-{
-    m_doc->forEach(callback);
 }
 
 void HaDocument::OnChange(wxCommandEvent &event)

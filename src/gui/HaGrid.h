@@ -6,6 +6,8 @@
 
 #include "WxUtils.h"
 
+class HaRowCsv;
+
 class HaGrid : public wxGrid
 {
     DECLARE_EVENT_TABLE()
@@ -47,7 +49,7 @@ public:
      */
     void SetAttributes();
 
-    void InitTable(HaCsv *doc);
+    void InitTable(HaRowCsv *doc);
 
     void OnUpdateInsert(wxUpdateUIEvent &event);
     void OnInsert(wxCommandEvent &event);
@@ -62,7 +64,7 @@ protected:
     void DeleteAllRowsInBlocks(const wxGridBlocks &blocks);
     void ClearAllCellsInBlocks(const wxGridBlocks &blocks);
 
-    virtual HaTable *CreateHaTable(HaCsv *doc) = 0;
+    virtual HaTable *CreateHaTable(HaRowCsv *doc) = 0;
 
     virtual int CursorColOfNewRow();
 

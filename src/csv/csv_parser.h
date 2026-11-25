@@ -74,6 +74,11 @@ static inline const void *get_const_field(const struct parser *parser, const rec
     return get_field(parser, (record_t *)record, i);
 }
 
+static inline const void *copy_field(const struct parser *parser, record_t *dst, const record_t *src, int i)
+{
+    return copy_by_type(parser->meta->types[i], get_field(parser, dst, i), get_const_field(parser, src, i));
+}
+
 void init_parser(struct parser *parser);
 void set_money_prec(struct parser *parser, int money_prec);
 void release_parser(struct parser *parser);

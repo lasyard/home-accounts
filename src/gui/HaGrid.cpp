@@ -70,7 +70,7 @@ void HaGrid::SetAttributes()
     EndBatch();
 }
 
-void HaGrid::InitTable(HaCsv *doc)
+void HaGrid::InitTable(HaRowCsv *doc)
 {
     auto *table = CreateHaTable(doc);
     table->Init();

@@ -2,6 +2,7 @@
 #define _HA_FILE_CACHE_H_
 
 #include <map>
+#include <ranges>
 #include <string>
 
 class Store;
@@ -35,16 +36,9 @@ public:
     void save();
     void saveAs(Store *store);
 
-    template <typename F> void forEach(F &&callback) const
+    auto sections() const
     {
-        for (auto it = m_cache.begin(); it != m_cache.end();) {
-            auto name = it->first;
-            // advance first, so the loop iterator is still valid if it is erased
-            ++it;
-            if (!std::forward<F>(callback)(name)) {
-                break;
-            }
-        }
+        return m_cache | std::views::keys;
     }
 
     Store *getStore() const

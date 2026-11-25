@@ -27,6 +27,7 @@ add_exe(${APP_NAME}
     HaGridCellAttrProvider.cpp
     HaMainFrame.cpp
     HaPanel.cpp
+    HaRowCsv.cpp
     HaTable.cpp
     HaView.cpp
     Utils.cpp

@@ -2,7 +2,7 @@
 
 #include "DataDoc.h"
 
-YearsDoc::YearsDoc() : HaCsv()
+YearsDoc::YearsDoc() : HaRowCsv()
 {
     SetParser(COLS, COL_TYPES, COL_TITLES);
 }
@@ -15,7 +15,7 @@ void YearsDoc::SetSummary(const DataDoc *data)
 {
     year_t year = data->GetYear();
     record_t *target = nullptr;
-    for (size_t row = 0; row < GetRowCount(); ++row) {
+    for (size_t row = 0; row < GetRowsCount(); ++row) {
         auto *record = GetRecord(row);
         year_t recordYear = GetRecordYear(record);
         if (recordYear == year) {
@@ -27,7 +27,7 @@ void YearsDoc::SetSummary(const DataDoc *data)
         }
     }
     if (target == nullptr) {
-        target = AddRecord();
+        target = InsertRecord(GetRowsCount());
     }
     *(year_t *)get_field(&m_parser, target, YEAR_COL) = year;
     *(money_t *)get_field(&m_parser, target, INCOME_COL) = data->GetStatIncome();

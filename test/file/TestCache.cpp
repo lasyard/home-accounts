@@ -31,10 +31,9 @@ static void doIteratorTest(Store *store)
 {
     auto *file = new Cache(store);
     std::vector<std::string> names;
-    file->forEach([&names](const std::string &name) -> bool {
+    for (const auto &name : file->sections()) {
         names.push_back(name);
-        return true;
-    });
+    }
     CHECK(names.size() == 3);
     CHECK(std::find(names.begin(), names.end(), "a1") != names.end());
     CHECK(std::find(names.begin(), names.end(), "b2") != names.end());

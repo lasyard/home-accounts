@@ -167,11 +167,6 @@ void release_parser(struct parser *parser)
     }
 }
 
-static inline record_t *copy_field(const struct parser *parser, record_t *dst, const record_t *src, int i)
-{
-    return copy_by_type(parser->meta->types[i], get_field(parser, dst, i), get_const_field(parser, src, i));
-}
-
 static record_t *raw_new_record(const struct parser *parser)
 {
     record_t *record = malloc(sizeof(record_t) + parser->meta->size);

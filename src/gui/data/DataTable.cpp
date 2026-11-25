@@ -24,7 +24,6 @@ void DataTable::Prepare()
     SetColImpl(_("Balance"), BALANCE_COL, CT_MONEY, &DataTable::BalanceGetter);
     SetColImplDoc(MEMO_COL, HaData::MEMO_COL);
     SetColImpl(_("Category"), CATEGORY_COL, CT_IGNORE);
-    m_cache.resize(m_doc->GetRowCount());
     SetAttrProvider(new DataGridCellAttrProvider(this, static_cast<DataDoc *>(m_doc)->GetAccountNames()));
 }
 

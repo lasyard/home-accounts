@@ -67,7 +67,7 @@ int DataDoc::FindDateRow(int year, int month, int day)
 record_t *DataDoc::InsertRecordAtTime(date_t date, timo_t time)
 {
     size_t pos;
-    for (pos = 0; pos < GetRowCount(); ++pos) {
+    for (pos = 0; pos < GetRowsCount(); ++pos) {
         auto *record = GetRecord(pos);
         auto recordDate = GetRecordDate(record);
         if (date > recordDate) {

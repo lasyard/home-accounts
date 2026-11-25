@@ -6,7 +6,7 @@
 
 #include "HaGridCellAttrProvider.h"
 
-HaTable::HaTable(HaCsv *doc) : wxGridTableBase(), m_doc(doc), m_cache(), m_headerImpls(), m_colImpls()
+HaTable::HaTable(HaRowCsv *doc) : wxGridTableBase(), m_doc(doc), m_cache(), m_headerImpls(), m_colImpls()
 {
 }
 
@@ -23,13 +23,14 @@ void HaTable::Prepare()
     for (int i = 0; i < cols; ++i) {
         SetColImplDoc(i, i, true);
     }
-    m_cache.resize(m_doc->GetRowCount());
 }
 
 void HaTable::Init()
 {
     Prepare();
-    for (auto i = 0; i < GetRowsCount(); ++i) {
+    size_t rows = m_doc->GetRowsCount();
+    m_cache.resize(rows);
+    for (size_t i = 0; i < rows; ++i) {
         CacheRow(i);
     }
     if (GetAttrProvider() == nullptr) {
@@ -184,7 +185,7 @@ bool HaTable::InsertRow(size_t pos)
 
 bool HaTable::AppendRow()
 {
-    auto *record = m_doc->AddRecord();
+    auto *record = m_doc->InsertRecord(m_doc->GetRowsCount());
     return record != nullptr;
 }
 

@@ -1,14 +1,14 @@
 #ifndef _HA_DATA_YEARS_DOC_H_
 #define _HA_DATA_YEARS_DOC_H_
 
-#include "../HaCsv.h"
+#include "../HaRowCsv.h"
 
 #include "csv/date_time.h"
 #include "csv/str.h"
 
 class DataDoc;
 
-class YearsDoc : public HaCsv
+class YearsDoc : public HaRowCsv
 {
 public:
     static constexpr int YEAR_COL = 0;
@@ -22,17 +22,17 @@ public:
 
     year_t GetRecordYear(const record_t *record) const
     {
-        return *(year_t *)get_const_field(&m_parser, record, YEAR_COL);
+        return *(year_t *)GetRecordField(record, YEAR_COL);
     }
 
     money_t GetRecordIncome(const record_t *record) const
     {
-        return *(money_t *)get_const_field(&m_parser, record, INCOME_COL);
+        return *(money_t *)GetRecordField(record, INCOME_COL);
     }
 
     money_t GetRecordOutlay(const record_t *record) const
     {
-        return *(money_t *)get_const_field(&m_parser, record, OUTLAY_COL);
+        return *(money_t *)GetRecordField(record, OUTLAY_COL);
     }
 
     void SetSummary(const DataDoc *data);

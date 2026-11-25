@@ -6,10 +6,10 @@
 #include "WxUtils.h"
 
 #include "csv/date_time.h"
+#include "file/Cache.h"
 #include "file/Exceptions.h"
 
 class HaView;
-class Cache;
 class DataDoc;
 
 class HaDocument : public wxDocument
@@ -40,7 +40,10 @@ public:
     void DeleteSectionPrefix(const std::string &prefix);
     void DeleteAllSections();
 
-    void ForEachSection(std::function<bool(const std::string &)> callback) const;
+    auto Sections() const
+    {
+        return m_doc->sections();
+    }
 
     void OnChange(wxCommandEvent &event);
 

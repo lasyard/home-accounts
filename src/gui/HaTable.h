@@ -4,12 +4,12 @@
 #include <wx/grid.h>
 #include <wx/vector.h>
 
-#include "HaCsv.h"
+#include "HaRowCsv.h"
 
 class HaTable : public wxGridTableBase
 {
 public:
-    HaTable(HaCsv *doc);
+    HaTable(HaRowCsv *doc);
     virtual ~HaTable();
 
     virtual void Prepare();
@@ -35,12 +35,12 @@ public:
 
     bool CanHaveAttributes() override;
 
-    const HaCsv *GetDoc() const
+    const HaRowCsv *GetDoc() const
     {
         return m_doc;
     }
 
-    HaCsv *GetDoc()
+    HaRowCsv *GetDoc()
     {
         return m_doc;
     }
@@ -61,7 +61,7 @@ protected:
         int pos; // save corresponding row/col in the doc
     };
 
-    HaCsv *m_doc;
+    HaRowCsv *m_doc;
     wxVector<wxArrayString> m_cache;
     std::vector<struct CellImpl> m_headerImpls;
     std::vector<struct CellImpl> m_colImpls;

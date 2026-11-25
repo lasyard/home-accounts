@@ -1,11 +1,11 @@
 #ifndef _HA_ACCOUNTS_ACCOUNTS_DOC_H_
 #define _HA_ACCOUNTS_ACCOUNTS_DOC_H_
 
-#include "../HaCsv.h"
+#include "../HaRowCsv.h"
 
 #include "csv/str.h"
 
-class AccountsDoc : public HaCsv
+class AccountsDoc : public HaRowCsv
 {
 public:
     static constexpr int TYPE_COL = 0;
@@ -20,28 +20,29 @@ public:
 
     int64_t GetRecordId(const record_t *record) const
     {
-        return *(int64_t *)get_const_field(&m_parser, record, ID_COL);
+        return *(int64_t *)GetRecordField(record, ID_COL);
     }
 
     void SetRecordId(record_t *record, int64_t id) const
     {
-        *(int64_t *)get_field(&m_parser, record, ID_COL) = id;
+        *(int64_t *)GetRecordField(record, ID_COL) = id;
     }
 
     const struct str *GetRecordName(const record_t *record) const
     {
-        return (const struct str *)get_const_field(&m_parser, record, NAME_COL);
+        return (const struct str *)GetRecordField(record, NAME_COL);
     }
 
     void GetIdAndNames(std::vector<int64_t> &ids, wxArrayString &names) const;
+
+    record_t *InsertRecord(int pos) override;
 
 protected:
     static const wxString TypeGetter(const HaCsv *csv, const record_t *record, int i);
 
     bool AfterRead() override;
 
-    void SetNewRecord(int index) override;
-    bool IsRecordEmpty(record_t *record) override;
+    bool IsRecordEmpty(record_t *record) const override;
 
 private:
     static constexpr const column_type COL_TYPES[COLS] = {

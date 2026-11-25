@@ -9,7 +9,7 @@
 
 #include "csv/str.h"
 
-HaCsv::HaCsv() : m_titles(nullptr), m_accessors()
+HaCsv::HaCsv() : m_titles(nullptr), m_records_owned(true), m_accessors()
 {
     wxLog::AddTraceMask(TM);
     init_parser(&m_parser);
@@ -18,7 +18,9 @@ HaCsv::HaCsv() : m_titles(nullptr), m_accessors()
 
 HaCsv::~HaCsv()
 {
-    release_records(&m_parser, &m_records);
+    if (m_records_owned) {
+        release_records(&m_parser, &m_records);
+    }
     release_parser(&m_parser);
 }
 
@@ -34,18 +36,9 @@ enum column_type HaCsv::GetColType(int i) const
     return m_accessors[i].type;
 }
 
-wxString HaCsv::GetMoneyString(money_t m) const
+const wxString HaCsv::GetRecordValueString(const record_t *record, int i) const
 {
-    char buf[MAX_LINE_LENGTH + 1];
-    char *p = output_money(buf, m, m_parser.options.money_prec, m_parser.options.money_scale);
-    *p = '\0';
-    return wxString(buf);
-}
-
-const wxString HaCsv::GetValueString(int pos, int i) const
-{
-    const record_t *record = GetRecord(pos);
-    wxASSERT(record != nullptr && is_index_valid(&m_parser, record, i));
+    wxASSERT(is_index_valid(&m_parser, record, i));
     auto &accessor = m_accessors[i];
     if (accessor.get != nullptr) {
         return accessor.get(this, record, i);
@@ -53,66 +46,13 @@ const wxString HaCsv::GetValueString(int pos, int i) const
     return wxEmptyString;
 }
 
-void HaCsv::SetValueString(int pos, int i, const wxString &value)
+void HaCsv::SetRecordValueString(record_t *record, int i, const wxString &value)
 {
-    record_t *record = GetRecord(pos);
-    wxASSERT(record != nullptr && is_index_valid(&m_parser, record, i));
+    wxASSERT(is_index_valid(&m_parser, record, i));
     auto &accessor = m_accessors[i];
     if (accessor.set != nullptr) {
         accessor.set(this, record, i, value);
     }
-}
-
-record_t *HaCsv::AddRecord()
-{
-    record_t *record = new_record(&m_parser);
-    return_null_if_null(record);
-    if (m_records.last != NULL) {
-        record = copy_hash_fields(&m_parser, record, get_record(m_records.last));
-        return_null_if_null(record);
-    }
-    list_add(&m_records, &record->list);
-    m_index.push_back(record);
-    SetNewRecord(m_index.size() - 1);
-    return record;
-}
-
-record_t *HaCsv::InsertRecord(int pos)
-{
-    record_t *record = new_record(&m_parser);
-    return_null_if_null(record);
-    if (pos == 0) {
-        list_ins_first(&m_records, &record->list);
-        m_index.insert(m_index.begin(), record);
-    } else {
-        record_t *prev = GetRecord(pos - 1);
-        if (prev != nullptr) {
-            record = copy_hash_fields(&m_parser, record, prev);
-            return_null_if_null(record);
-        }
-        list_ins(&m_records, &prev->list.next, &record->list);
-        m_index.insert(std::next(m_index.begin(), pos), record);
-    }
-    SetNewRecord(pos);
-    return record;
-}
-
-bool HaCsv::DeleteRecord(int pos)
-{
-    struct list_item *item = NULL;
-    if (pos == 0) {
-        item = list_del_first(&m_records);
-    } else {
-        record_t *p = GetRecord(pos - 1);
-        wxASSERT(p != nullptr);
-        item = list_del(&m_records, &p->list.next);
-    }
-    if (item != NULL) {
-        m_index.erase(std::next(m_index.begin(), pos));
-        free_record(&m_parser, get_record(item));
-        return true;
-    }
-    return false;
 }
 
 void HaCsv::SetParser(int cols, const enum column_type types[], const struct str titles[])
@@ -133,6 +73,7 @@ void HaCsv::SetParser(int cols, const enum column_type types[], const struct str
 bool HaCsv::ReadStream(std::istream &is)
 {
     wxLogTrace(TM, "\"%s\" called.", __WXFUNCTION__);
+    wxASSERT(m_records_owned);
     release_records(&m_parser, &m_records);
     int lines = Reading(is);
     if (lines < 0) {
@@ -192,15 +133,6 @@ void HaCsv::DefaultSetter(HaCsv *csv, record_t *record, int i, const wxString &v
     }
 }
 
-void HaCsv::CreateIndex()
-{
-    m_index.clear();
-    for (struct list_item *pos = m_records.first; pos != NULL; pos = pos->next) {
-        record_t *record = get_record(pos);
-        m_index.push_back(record);
-    }
-}
-
 int HaCsv::Reading(std::istream &is)
 {
     wxASSERT(m_parser.meta != nullptr);
@@ -229,12 +161,12 @@ int HaCsv::Reading(std::istream &is)
 
 bool HaCsv::AfterRead()
 {
-    CreateIndex();
     return true;
 }
 
 bool HaCsv::BeforeWrite()
 {
+    wxASSERT(m_records_owned);
     struct list_item **pos = &m_records.first;
     while (*pos != NULL) {
         record_t *record = get_record(*pos);
@@ -268,11 +200,15 @@ int HaCsv::Writing(std::ostream &os)
     return write_lines(&m_parser, &m_records, ::put_line_to_ostream, static_cast<void *>(&os));
 }
 
-void HaCsv::SetNewRecord([[maybe_unused]] int index)
-{
-}
-
-bool HaCsv::IsRecordEmpty([[maybe_unused]] record_t *record)
+bool HaCsv::IsRecordEmpty([[maybe_unused]] record_t *record) const
 {
     return false;
+}
+
+wxString HaCsv::GetMoneyString(money_t m) const
+{
+    char buf[MAX_LINE_LENGTH + 1];
+    char *p = output_money(buf, m, m_parser.options.money_prec, m_parser.options.money_scale);
+    *p = '\0';
+    return wxString(buf);
 }

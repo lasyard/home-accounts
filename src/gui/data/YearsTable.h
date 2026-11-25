@@ -3,10 +3,12 @@
 
 #include "../HaTable.h"
 
+#include "YearsDoc.h"
+
 class YearsTable : public HaTable
 {
 public:
-    explicit YearsTable(HaCsv *doc = nullptr) : HaTable(doc)
+    explicit YearsTable(YearsDoc *doc = nullptr) : HaTable(doc)
     {
     }
 };

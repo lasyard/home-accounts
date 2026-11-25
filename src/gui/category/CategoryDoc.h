@@ -1,6 +1,9 @@
 #ifndef _HA_CATEGORY_CATEGORY_DOC_H_
 #define _HA_CATEGORY_CATEGORY_DOC_H_
 
+#include <map>
+#include <ranges>
+
 #include "../HaCsv.h"
 
 #include "csv/str.h"
@@ -20,39 +23,53 @@ public:
 
     int64_t GetRecordId(const record_t *record) const
     {
-        return *(int64_t *)get_const_field(&m_parser, record, ID_COL);
+        return *(int64_t *)GetRecordField(record, ID_COL);
     }
 
     void SetRecordId(record_t *record, int64_t id) const
     {
-        *(int64_t *)get_field(&m_parser, record, ID_COL) = id;
+        *(int64_t *)GetRecordField(record, ID_COL) = id;
     }
 
     const struct str *GetRecordName(const record_t *record) const
     {
-        return (const struct str *)get_const_field(&m_parser, record, NAME_COL);
-    }
-
-    void SetRecordName(record_t *record, const struct str *name) const
-    {
-        *(const struct str **)get_field(&m_parser, record, NAME_COL) = name;
+        return (const struct str *)GetRecordField(record, NAME_COL);
     }
 
     int64_t GetRecordParent(const record_t *record) const
     {
-        return *(int64_t *)get_const_field(&m_parser, record, PARENT_COL);
+        return *(int64_t *)GetRecordField(record, PARENT_COL);
     }
 
     void SetRecordParent(record_t *record, int64_t parent) const
     {
-        *(int64_t *)get_field(&m_parser, record, PARENT_COL) = parent;
+        *(int64_t *)GetRecordField(record, PARENT_COL) = parent;
     }
 
-protected:
-    bool AfterRead() override;
+    auto GetRecords() const
+    {
+        return m_map | std::views::values;
+    }
 
-    void SetNewRecord(int index) override;
-    bool IsRecordEmpty(record_t *record) override;
+    record_t *InsertRecord(const wxString &name, int64_t parent);
+    void DeleteRecord(int64_t id);
+
+protected:
+    std::map<int64_t, record_t *> m_map;
+    mutable int m_maxId;
+
+    /**
+     * @brief Create the index for the map
+     *
+     * After `CreateIndex()` is called, the `m_map` map will be populated with pointers to the records in the CSV.
+     * The records are no longer owned by `m_records` and should not be released by the `HaCsv` destructor.
+     */
+    void CreateIndex();
+
+    bool AfterRead() override;
+    bool BeforeWrite() override;
+
+    bool IsRecordEmpty(record_t *record) const override;
 
 private:
     static constexpr const column_type COL_TYPES[COLS] = {
@@ -66,8 +83,6 @@ private:
         {  wxTRANSLATE("Name"), 4, false},
         {wxTRANSLATE("Parent"), 6, false},
     };
-
-    mutable int m_maxId;
 };
 
 #endif /* _HA_CATEGORY_CATEGORY_DOC_H_ */

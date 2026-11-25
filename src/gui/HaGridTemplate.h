@@ -3,7 +3,10 @@
 
 #include "HaGrid.h"
 
-template <typename TABLE, typename DOC> class HaGridTemplate : public HaGrid
+class HaTable;
+class HaRowCsv;
+
+template <std::derived_from<HaTable> TABLE, std::derived_from<HaRowCsv> DOC> class HaGridTemplate : public HaGrid
 {
 public:
     HaGridTemplate() : HaGrid()
@@ -39,7 +42,7 @@ public:
     }
 
 protected:
-    TABLE *CreateHaTable(HaCsv *doc) override
+    TABLE *CreateHaTable(HaRowCsv *doc) override
     {
         wxASSERT(doc != nullptr);
         return new TABLE(static_cast<DOC *>(doc));

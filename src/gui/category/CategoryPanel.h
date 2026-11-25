@@ -1,6 +1,10 @@
 #ifndef _HA_CATEGORY_CATEGORY_PANEL_H_
 #define _HA_CATEGORY_CATEGORY_PANEL_H_
 
+#include <map>
+
+#include <wx/treectrl.h>
+
 #include "../HaCsvPanel.h"
 #include "../WxUtils.h"
 
@@ -17,21 +21,46 @@ public:
     CategoryPanel(wxWindow *parent = nullptr);
     virtual ~CategoryPanel();
 
-    const std::string GetSectionName() const override
-    {
-        return CATEGORY_SECTION_NAME;
-    }
+    void ClearContents() override;
 
-    bool GetDefaultContent(std::string &content) override
-    {
-        content = "Id,Name,Parent\n0,Ignore,0\n1,Outlay,1\n2,Income,2\n";
-        return true;
-    }
+    const std::string GetSectionName() const override;
+    bool GetDefaultContent(std::string &content) override;
 
     void ShowDoc() override;
 
-    void OnUpdateMenu(wxUpdateUIEvent &event);
-    void OnMenu(wxCommandEvent &event);
+    void OnUpdateInsert(wxUpdateUIEvent &event);
+    void OnInsert(wxCommandEvent &event);
+    void OnUpdateDelete(wxUpdateUIEvent &event);
+    void OnDelete(wxCommandEvent &event);
+    void OnEndLabelEdit(wxTreeEvent &event);
+
+private:
+    class CategoryItemData : public wxTreeItemData
+    {
+    public:
+        CategoryItemData(record_t *record) : m_record(record)
+        {
+        }
+
+        record_t *GetRecord() const
+        {
+            return m_record;
+        }
+
+    private:
+        record_t *m_record;
+    };
+
+    wxTreeCtrl *m_tree;
+    std::map<int64_t, wxTreeItemId> m_nodeMap;
+
+    const wxTreeItemId &AppendItemToTree(record_t *record);
+
+    bool Deletable(const wxTreeItemId &item) const
+    {
+        return item.IsOk() && m_tree->GetItemParent(item) != m_tree->GetRootItem() &&
+               m_tree->GetChildrenCount(item) == 0;
+    }
 };
 
 #endif /* _HA_CATEGORY_CATEGORY_PANEL_H_ */

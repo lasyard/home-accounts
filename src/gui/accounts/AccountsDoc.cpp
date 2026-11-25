@@ -7,7 +7,7 @@
 
 #include "csv/csv_utils.h"
 
-AccountsDoc::AccountsDoc() : HaCsv(), m_maxId(0)
+AccountsDoc::AccountsDoc() : HaRowCsv(), m_maxId(0)
 {
     wxLog::AddTraceMask(TM);
     SetParser(COLS, COL_TYPES, COL_TITLES);
@@ -34,6 +34,14 @@ void AccountsDoc::GetIdAndNames(std::vector<int64_t> &ids, wxArrayString &names)
     }
 }
 
+record_t *AccountsDoc::InsertRecord(int pos)
+{
+    record_t *record = HaRowCsv::InsertRecord(pos);
+    return_null_if_null(record);
+    SetRecordId(record, ++m_maxId);
+    return record;
+}
+
 const wxString AccountsDoc::TypeGetter(const HaCsv *csv, const record_t *record, int i)
 {
     auto type = *(int64_t *)get_const_field(&static_cast<const AccountsDoc *>(csv)->m_parser, record, i);
@@ -57,16 +65,10 @@ bool AccountsDoc::AfterRead()
         }
     }
     fill_serial(&m_parser, &m_records, 1, 3, ::record_is_hash, ::get_record_first_int64, ::new_hash_record_int64);
-    return HaCsv::AfterRead();
+    return HaRowCsv::AfterRead();
 }
 
-void AccountsDoc::SetNewRecord(int index)
-{
-    auto *record = GetRecord(index);
-    SetRecordId(record, ++m_maxId);
-}
-
-bool AccountsDoc::IsRecordEmpty(record_t *record)
+bool AccountsDoc::IsRecordEmpty(record_t *record) const
 {
     return record->flag == RECORD_FLAG_NORMAL && str_is_empty(GetRecordName(record));
 }

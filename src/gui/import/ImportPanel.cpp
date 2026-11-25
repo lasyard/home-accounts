@@ -139,7 +139,11 @@ void ImportPanel::OnMerge([[maybe_unused]] wxCommandEvent &event)
         }
         dataDoc->SetRecordAccount(record, accountId);
         for (int col = 0; col < ImportDoc::COLS; ++col) {
-            dataDoc->SetRecordField(record, col, import->GetRecordField(importRecord, col));
+            copy_by_type(
+                dataDoc->GetColType(col),
+                dataDoc->GetRecordField(record, col),
+                import->GetRecordField(importRecord, col)
+            );
         }
     }
 

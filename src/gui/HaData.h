@@ -1,13 +1,13 @@
 #ifndef _HA_GUI_HA_DATA_H_
 #define _HA_GUI_HA_DATA_H_
 
-#include "HaCsv.h"
+#include "HaRowCsv.h"
 
 #include "csv/date_time.h"
 #include "csv/money.h"
 #include "csv/str.h"
 
-class HaData : public HaCsv
+class HaData : public HaRowCsv
 {
 public:
     DECLARE_TM(HaData)
@@ -44,32 +44,32 @@ public:
     money_t GetRecordAmount(const record_t *record) const
     {
         wxASSERT(record->flag == RECORD_FLAG_NORMAL);
-        return *(money_t *)get_const_field(&m_parser, record, AMOUNT_COL);
+        return *(money_t *)GetRecordField(record, AMOUNT_COL);
     }
 
     date_t GetRecordDate(const record_t *record) const
     {
-        return *(date_t *)get_const_field(&m_parser, record, DATE_COL);
+        return *(date_t *)GetRecordField(record, DATE_COL);
     }
 
     timo_t GetRecordTime(const record_t *record) const
     {
-        return *(timo_t *)get_const_field(&m_parser, record, TIME_COL);
+        return *(timo_t *)GetRecordField(record, TIME_COL);
     }
 
     void SetRecordDate(record_t *record, date_t date) const
     {
-        *(date_t *)get_field(&m_parser, record, DATE_COL) = date;
+        *(date_t *)GetRecordField(record, DATE_COL) = date;
     }
 
     void SetRecordTime(record_t *record, timo_t time) const
     {
-        *(timo_t *)get_field(&m_parser, record, TIME_COL) = time;
+        *(timo_t *)GetRecordField(record, TIME_COL) = time;
     }
 
     void SetRecordAccount(record_t *record, int64_t account) const
     {
-        *(int64_t *)get_field(&m_parser, record, ACCOUNT_COL) = account;
+        *(int64_t *)GetRecordField(record, ACCOUNT_COL) = account;
     }
 
     const wxString GetIncomeString(int row) const
@@ -95,7 +95,7 @@ public:
     }
 
 protected:
-    bool IsRecordEmpty(record_t *record) override;
+    bool IsRecordEmpty(record_t *record) const override;
 };
 
 #endif /* _HA_GUI_HA_DATA_H_ */

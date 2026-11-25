@@ -38,21 +38,9 @@ public:
         return &m_records;
     }
 
-    size_t GetRowCount() const
+    const void *GetRecordField(const record_t *record, int i) const
     {
-        return m_index.size();
-    }
-
-    const record_t *GetRecord(int pos) const
-    {
-        wxASSERT(0 <= pos && (size_t)pos < m_index.size());
-        return m_index[pos];
-    }
-
-    record_t *GetRecord(int pos)
-    {
-        wxASSERT(0 <= pos && (size_t)pos < m_index.size());
-        return m_index[pos];
+        return get_const_field(&m_parser, record, i);
     }
 
     void *GetRecordField(record_t *record, int i) const
@@ -60,17 +48,8 @@ public:
         return get_field(&m_parser, record, i);
     }
 
-    void SetRecordField(record_t *record, int i, const void *value) const
-    {
-        set_field(&m_parser, record, i, value);
-    }
-
-    virtual const wxString GetValueString(int pos, int i) const;
-    virtual void SetValueString(int pos, int i, const wxString &value);
-
-    record_t *AddRecord();
-    record_t *InsertRecord(int pos);
-    bool DeleteRecord(int pos);
+    const wxString GetRecordValueString(const record_t *record, int i) const;
+    void SetRecordValueString(record_t *record, int i, const wxString &value);
 
     virtual void SetParser(int cols, const enum column_type types[], const struct str titles[]);
 
@@ -90,7 +69,7 @@ protected:
     struct parser m_parser;
     const struct str *m_titles;
     struct list_head m_records;
-    std::vector<record_t *> m_index;
+    bool m_records_owned;
 
     std::vector<Accessor> m_accessors;
 
@@ -110,15 +89,12 @@ protected:
         m_accessors[col].set = set;
     }
 
-    void CreateIndex();
-
     virtual int Reading(std::istream &is);
     virtual bool AfterRead();
     virtual bool BeforeWrite();
     virtual int Writing(std::ostream &os);
 
-    virtual void SetNewRecord(int index);
-    virtual bool IsRecordEmpty(record_t *record);
+    virtual bool IsRecordEmpty(record_t *record) const;
 
     wxString GetMoneyString(money_t m) const;
 };

@@ -3,7 +3,7 @@
 #include <fstream>
 #include <sstream>
 
-#include "HaCsv.h"
+#include "HaRowCsv.h"
 
 #include "csv/str.h"
 
@@ -20,10 +20,10 @@ TEST_CASE("read")
     const enum column_type types[] = {CT_INT, CT_STR, CT_MONEY, CT_DATE, CT_TIME};
     std::fstream file("sample.csv", std::ios::in);
     CHECK(file.is_open());
-    HaCsv doc;
+    HaRowCsv doc;
     doc.SetParser(5, types, titles);
     CHECK(doc.ReadStream(file));
-    CHECK(doc.GetRowCount() == 3);
+    CHECK(doc.GetRowsCount() == 3);
     CHECK(doc.GetValueString(0, 0) == "1");
     CHECK(doc.GetValueString(0, 1) == "Alice");
     CHECK(doc.GetValueString(0, 2) == "100.01");
@@ -44,9 +44,9 @@ TEST_CASE("read")
 TEST_CASE("write")
 {
     const enum column_type types[] = {CT_INT, CT_STR, CT_MONEY, CT_DATE, CT_TIME};
-    HaCsv doc;
+    HaRowCsv doc;
     doc.SetParser(5, types, titles);
-    doc.AddRecord();
+    doc.InsertRecord(0);
     doc.SetValueString(0, 0, "1");
     doc.SetValueString(0, 1, "Alice");
     doc.SetValueString(0, 2, "100");
@@ -62,10 +62,10 @@ TEST_CASE("read & write with hashs")
     const enum column_type types[] = {CT_INT, CT_STR, CT_MONEY, CT_DATE, CT_TIME};
     std::fstream file("sample1.csv", std::ios::in);
     CHECK(file.is_open());
-    HaCsv doc;
+    HaRowCsv doc;
     doc.SetParser(5, types, titles);
     CHECK(doc.ReadStream(file));
-    CHECK(doc.GetRowCount() == 7);
+    CHECK(doc.GetRowsCount() == 7);
     CHECK(doc.GetValueString(0, 0) == "1");
     CHECK(doc.GetValueString(1, 0) == "1");
     CHECK(doc.GetValueString(1, 1) == "Alice");

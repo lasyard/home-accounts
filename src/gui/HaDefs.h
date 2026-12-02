@@ -14,7 +14,7 @@
 // config
 constexpr const int MAX_BACKUPS = 5;
 constexpr const char CFG_FILE_HISTORY[] = "FileHistory";
-constexpr const char LICENSE_FILE_NAME[] = "license.txt";
+constexpr const char LICENSE_FILE_NAME[] = "LICENSE";
 
 // arts
 constexpr const char LASYARD_LOGO[] = "lasyard_logo.png";
